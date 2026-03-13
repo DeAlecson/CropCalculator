@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stardew Valley — Year 1 Profit Bible</title>
+<meta name="description" content="Interactive two-player co-op min/max farming guide for Stardew Valley v1.6. Season-by-season crop rankings, planting calendars, and profit calculators.">
+<meta property="og:title" content="Stardew Valley — Year 1 Profit Bible">
+<meta property="og:description" content="Interactive 2P co-op min/max farming guide with profit calculators, planting calendars, and artisan goods strategy.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3a7d44">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --spring-bg: #c8e6b4;
+  --spring-dark: #3a7d44;
+  --spring-accent: #f2a65a;
+  --spring-card: #e8f5e1;
+  --summer-bg: #ffe0a3;
+  --summer-dark: #c4651a;
+  --summer-accent: #e63946;
+  --summer-card: #fff3d6;
+  --fall-bg: #e6a87c;
+  --fall-dark: #8b3a0e;
+  --fall-accent: #6a0572;
+  --fall-card: #f5dcc8;
+  --winter-bg: #b8d4e3;
+  --winter-dark: #2b4570;
+  --winter-accent: #48cae4;
+  --winter-card: #dce9f0;
+  --gold: #ffd700;
+  --parchment: #faf3e3;
+  --ink: #2c2416;
+  --shadow: rgba(44,36,22,0.15);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Quicksand', sans-serif;
+  background: var(--parchment);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* PIXEL NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23000' opacity='0.02'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23000' opacity='0.02'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* HEADER */
+.hero {
+  background: linear-gradient(135deg, #3a7d44 0%, #2b6c3d 30%, #c4651a 70%, #8b3a0e 100%);
+  padding: 3rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0; right: 0;
+  height: 30px;
+  background: var(--parchment);
+  clip-path: polygon(0 100%, 100% 100%, 100% 0, 95% 60%, 90% 20%, 85% 70%, 80% 10%, 75% 50%, 70% 5%, 65% 60%, 60% 15%, 55% 55%, 50% 0, 45% 60%, 40% 20%, 35% 70%, 30% 10%, 25% 50%, 20% 5%, 15% 60%, 10% 15%, 5% 50%, 0 0);
+}
+.hero h1 {
+  font-family: 'Press Start 2P', monospace;
+  color: var(--gold);
+  font-size: clamp(1rem, 3vw, 1.8rem);
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+}
+.hero .subtitle {
+  font-family: 'Caveat', cursive;
+  color: #fff;
+  font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+  opacity: 0.9;
+}
+.hero .badges {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+.hero .badge {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+/* NAV TABS */
+.season-nav {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--parchment);
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid rgba(0,0,0,0.08);
+  box-shadow: 0 2px 12px var(--shadow);
+}
+.season-tab {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  padding: 0.6rem 1.2rem;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.25s;
+  letter-spacing: 0.5px;
+}
+.season-tab:hover { transform: translateY(-2px); }
+.season-tab[data-season="spring"] { color: var(--spring-dark); }
+.season-tab[data-season="summer"] { color: var(--summer-dark); }
+.season-tab[data-season="fall"] { color: var(--fall-dark); }
+.season-tab[data-season="winter"] { color: var(--winter-dark); }
+.season-tab[data-season="calc"] { color: #555; }
+.season-tab.active {
+  border-color: currentColor;
+  background: currentColor;
+  color: #fff !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+.season-tab[data-season="spring"].active { background: var(--spring-dark); border-color: var(--spring-dark); }
+.season-tab[data-season="summer"].active { background: var(--summer-dark); border-color: var(--summer-dark); }
+.season-tab[data-season="fall"].active { background: var(--fall-dark); border-color: var(--fall-dark); }
+.season-tab[data-season="winter"].active { background: var(--winter-dark); border-color: var(--winter-dark); }
+.season-tab[data-season="calc"].active { background: #555; border-color: #555; }
+
+/* SECTION PANELS */
+.season-panel { display: none; padding: 2rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+.season-panel.active { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.season-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.season-header h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.9rem, 2vw, 1.3rem);
+  margin-bottom: 0.5rem;
+}
+.season-header p {
+  font-size: 1rem;
+  opacity: 0.75;
+  max-width: 600px;
+  margin: 0 auto;
+  font-weight: 500;
+}
+
+/* CROP CARDS */
+.crop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+.crop-card {
+  border-radius: 12px;
+  padding: 1.25rem;
+  border: 2px solid rgba(0,0,0,0.08);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.crop-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.crop-card .rank {
+  position: absolute;
+  top: -6px;
+  right: 12px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 2rem;
+  opacity: 0.08;
+}
+.crop-card .crop-emoji {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+.crop-card h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.7rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.4;
+}
+.crop-card .tier-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.tier-s { background: #ffd700; color: #5a4800; }
+.tier-a { background: #c0c0c0; color: #333; }
+.tier-b { background: #cd7f32; color: #fff; }
+.crop-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+}
+.crop-stats dt {
+  font-weight: 600;
+  opacity: 0.6;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.crop-stats dd {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.crop-card .notes {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(0,0,0,0.12);
+  font-weight: 500;
+}
+.crop-card .artisan-box {
+  margin-top: 0.5rem;
+  background: rgba(0,0,0,0.04);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.78rem;
+}
+.artisan-box strong { color: #6a0572; }
+.highlight { color: #c4651a; font-weight: 700; }
+
+/* CALENDAR */
+.calendar-wrapper {
+  margin: 2rem 0;
+  overflow-x: auto;
+}
+.calendar-wrapper h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.75rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  min-width: 560px;
+}
+.cal-header {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  text-align: center;
+  padding: 0.4rem;
+  opacity: 0.5;
+}
+.cal-day {
+  border-radius: 6px;
+  padding: 0.3rem 0.25rem;
+  min-height: 58px;
+  font-size: 0.7rem;
+  position: relative;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.cal-day .day-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  opacity: 0.4;
+  margin-bottom: 0.2rem;
+}
+.cal-day .event {
+  font-size: 0.55rem;
+  font-weight: 700;
+  padding: 1px 3px;
+  border-radius: 3px;
+  display: block;
+  margin-top: 1px;
+  line-height: 1.3;
+}
+
+/* SPRING COLORS */
+.spring .crop-card { background: var(--spring-card); }
+.spring .season-header h2 { color: var(--spring-dark); }
+.spring .cal-day { background: #f0f9eb; }
+.spring .event.plant { background: #a8d89b; color: #1a4d1a; }
+.spring .event.harvest { background: #ffd166; color: #5a4800; }
+.spring .event.festival { background: #ff8fab; color: #5a0020; }
+.spring .event.task { background: #90cdf4; color: #1a365d; }
+
+/* SUMMER COLORS */
+.summer .crop-card { background: var(--summer-card); }
+.summer .season-header h2 { color: var(--summer-dark); }
+.summer .cal-day { background: #fff8e8; }
+.summer .event.plant { background: #f6ad55; color: #5a3000; }
+.summer .event.harvest { background: #68d391; color: #1a4d1a; }
+.summer .event.festival { background: #fc8181; color: #5a0000; }
+.summer .event.task { background: #90cdf4; color: #1a365d; }
+
+/* FALL COLORS */
+.fall .crop-card { background: var(--fall-card); }
+.fall .season-header h2 { color: var(--fall-dark); }
+.fall .cal-day { background: #fef0e4; }
+.fall .event.plant { background: #dd6b20; color: #fff; }
+.fall .event.harvest { background: #68d391; color: #1a4d1a; }
+.fall .event.festival { background: #d69e2e; color: #5a3800; }
+.fall .event.task { background: #b794f4; color: #322659; }
+
+/* WINTER COLORS */
+.winter .crop-card { background: var(--winter-card); }
+.winter .season-header h2 { color: var(--winter-dark); }
+
+/* CALCULATOR */
+.calc-section {
+  max-width: 800px;
+  margin: 0 auto;
+}
+.calc-box {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  border: 2px solid rgba(0,0,0,0.06);
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 12px var(--shadow);
+}
+.calc-box h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.7rem;
+  margin-bottom: 1rem;
+  color: var(--summer-dark);
+}
+.calc-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.calc-row label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  min-width: 140px;
+}
+.calc-row select,
+.calc-row input[type="number"] {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background: #faf8f4;
+  font-weight: 600;
+  width: 120px;
+}
+.calc-row select { width: 200px; }
+.calc-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  padding: 0.7rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--spring-dark);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+}
+.calc-btn:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(58,125,68,0.4); }
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.result-card {
+  background: linear-gradient(135deg, #f0f9eb, #e8f5e1);
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+  border: 1px solid rgba(58,125,68,0.15);
+}
+.result-card .label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.6;
+  margin-bottom: 0.25rem;
+}
+.result-card .value {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.85rem;
+  color: var(--spring-dark);
+}
+.result-card .value.gold { color: #b8860b; }
+.result-card .value.negative { color: #e63946; }
+
+/* STRATEGY BOXES */
+.strat-box {
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+  border-left: 4px solid;
+}
+.strat-box.tip { background: #f0f9eb; border-color: var(--spring-dark); }
+.strat-box.warning { background: #fff3d6; border-color: var(--summer-accent); }
+.strat-box.coop { background: #e8e0f0; border-color: #6a0572; }
+.strat-box h4 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+.strat-box p, .strat-box ul {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  font-weight: 500;
+}
+.strat-box ul { padding-left: 1.25rem; }
+.strat-box li { margin-bottom: 0.3rem; }
+
+/* ARTISAN TABLE */
+.artisan-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.82rem;
+}
+.artisan-table th {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55rem;
+  padding: 0.6rem 0.5rem;
+  text-align: left;
+  border-bottom: 2px solid rgba(0,0,0,0.1);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.artisan-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  font-weight: 500;
+}
+.artisan-table tr:hover td { background: rgba(0,0,0,0.02); }
+
+/* CO-OP ROLE DIVIDER */
+.coop-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.role-card {
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+}
+.role-card.p1 { background: #d4edda; border: 2px solid #3a7d44; }
+.role-card.p2 { background: #d6e9f8; border: 2px solid #2b4570; }
+.role-card h4 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+.role-card ul {
+  text-align: left;
+  font-size: 0.8rem;
+  padding-left: 1.25rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.7rem;
+  opacity: 0.4;
+  font-weight: 600;
+}
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .crop-grid { grid-template-columns: 1fr; }
+  .coop-roles { grid-template-columns: 1fr; }
+  .season-tab { font-size: 0.5rem; padding: 0.5rem 0.6rem; }
+  .calendar { min-width: 400px; }
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.toggle-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--spring-dark);
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🌾 STARDEW VALLEY 🌾<br>YEAR 1 PROFIT BIBLE</h1>
+  <p class="subtitle">Two-player co-op min/max planting guide — v1.6 verified</p>
+  <div class="badges">
+    <span class="badge">🏠 Standard Farm</span>
+    <span class="badge">👥 2P Co-op</span>
+    <span class="badge">🧪 Full Min-Max</span>
+    <span class="badge">⚡ Speed-Gro + Agriculturist</span>
+    <span class="badge">🏺 Artisan Goods</span>
+    <span class="badge">🌿 Greenhouse</span>
+  </div>
+</div>
+
+<nav class="season-nav">
+  <button class="season-tab active" data-season="spring" onclick="showSeason('spring')">🌸 SPRING</button>
+  <button class="season-tab" data-season="summer" onclick="showSeason('summer')">☀️ SUMMER</button>
+  <button class="season-tab" data-season="fall" onclick="showSeason('fall')">🍂 FALL</button>
+  <button class="season-tab" data-season="winter" onclick="showSeason('winter')">❄️ WINTER</button>
+  <button class="season-tab" data-season="calc" onclick="showSeason('calc')">🧮 CALC</button>
+</nav>
+
+<!-- ═══════════════════════ SPRING ═══════════════════════ -->
+<section class="season-panel spring active" id="panel-spring">
+  <div class="season-header">
+    <h2>🌸 SPRING — YEAR 1</h2>
+    <p>Build gold fast. The Egg Festival on Day 13 is your springboard to Strawberry riches.</p>
+  </div>
+
+  <div class="strat-box coop">
+    <h4>👥 CO-OP DAY 1 SPLIT</h4>
+    <div class="coop-roles">
+      <div class="role-card p1">
+        <h4>🌱 Player 1 — Farmer</h4>
+        <ul>
+          <li>Plant 15 parsnips immediately</li>
+          <li>Clear farm, hoe & water</li>
+          <li>Buy Potato seeds (all remaining gold)</li>
+          <li>Manage daily watering</li>
+        </ul>
+      </div>
+      <div class="role-card p2">
+        <h4>⛏️ Player 2 — Miner/Fisher</h4>
+        <ul>
+          <li>Fish from Day 1 for gold</li>
+          <li>Hit mines Day 5+ (copper ore rush)</li>
+          <li>Craft scarecrows & sprinklers</li>
+          <li>Pool gold for Strawberry fund</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Press Start 2P';font-size:0.7rem;margin:1.5rem 0 1rem;text-align:center;">📊 RECOMMENDED SPRING CROPS</h3>
+
+  <div class="crop-grid">
+    <div class="crop-card">
+      <span class="rank">#1</span>
+      <span class="crop-emoji">🍓</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>STRAWBERRY</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>100g (Egg Festival)</dd>
+        <dt>Sell Price</dt><dd>120g (base)</dd>
+        <dt>Growth</dt><dd>8 days → regrow 4d</dd>
+        <dt>Harvests Y1</dt><dd>2-3 (from Day 13)</dd>
+      </dl>
+      <div class="notes">
+        Buy as many as possible on Day 13. Pre-till & water soil beforehand. Planting night of festival = 3 harvests with Speed-Gro. <strong>Save some for Seed Maker next year.</strong>
+      </div>
+      <div class="artisan-box">
+        <strong>Artisan:</strong> Wine 360g | Jelly 290g | With Artisan Perk: Wine 504g, Jelly 406g
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#2</span>
+      <span class="crop-emoji">🥔</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>POTATO</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>50g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>80g (base)</dd>
+        <dt>Growth</dt><dd>6 days</dd>
+        <dt>Harvests</dt><dd>4 (planted Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Your Day 1 moneymaker. ~25% chance of bonus potato per harvest. Fastest reliable profit in early Spring. Plant waves Days 1–12 to fund Strawberry purchases.
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#3</span>
+      <span class="crop-emoji">🥬</span>
+      <span class="tier-badge tier-a">A TIER</span>
+      <h3>KALE</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>70g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>110g (base)</dd>
+        <dt>Growth</dt><dd>6 days</dd>
+        <dt>Harvests</dt><dd>4 (planted Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Higher per-harvest profit than Potato (40g vs 30g), but no bonus drop chance. Great alternative or supplement if you want consistent gold.
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#4</span>
+      <span class="crop-emoji">🌿</span>
+      <span class="tier-badge tier-a">A TIER</span>
+      <h3>CAULIFLOWER</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>80g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>175g (base)</dd>
+        <dt>Growth</dt><dd>12 days</dd>
+        <dt>Harvests</dt><dd>2 (planted Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Plant in 3×3 grids for Giant Crop chance (sells 15–21 units!). Great for kegs — Cauliflower Juice = 333g base. Needed for Community Center bundle.
+      </div>
+      <div class="artisan-box">
+        <strong>Artisan:</strong> Juice 333g | Pickle 300g | With Artisan Perk: Juice 466g, Pickle 420g
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#5</span>
+      <span class="crop-emoji">🌱</span>
+      <span class="tier-badge tier-b">B TIER</span>
+      <h3>PARSNIP</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>20g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>35g (base)</dd>
+        <dt>Growth</dt><dd>4 days</dd>
+        <dt>Harvests</dt><dd>7 (planted Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Day 1 starter only. Fast XP grinder — great for rushing Farming levels. Sell and reinvest into Potatoes/Kale immediately. Not profitable long term.
+      </div>
+    </div>
+  </div>
+
+  <div class="strat-box tip">
+    <h4>💡 SPRING STRATEGY TIMELINE</h4>
+    <ul>
+      <li><strong>Days 1–5:</strong> Plant all 15 parsnips + buy & plant Potatoes/Kale with remaining gold</li>
+      <li><strong>Days 6–12:</strong> Harvest & replant, reinvest ALL gold. Player 2 fishing/mining hard</li>
+      <li><strong>Day 13 (Egg Festival):</strong> Buy MAX Strawberry seeds (aim for 100+ seeds, need ~10,000g)</li>
+      <li><strong>Day 13 night:</strong> Plant all Strawberries on pre-tilled soil with Speed-Gro</li>
+      <li><strong>Days 14–28:</strong> Tend Strawberries, build kegs/jars, prep for Summer</li>
+    </ul>
+  </div>
+
+  <!-- SPRING CALENDAR -->
+  <div class="calendar-wrapper">
+    <h3>📅 SPRING PLANTING CALENDAR</h3>
+    <div class="calendar" id="cal-spring"></div>
+  </div>
+
+  <div class="strat-box warning">
+    <h4>⚠️ SPEED-GRO NOTES (Spring)</h4>
+    <p>Speed-Gro is available from Pierre starting Spring 15 (100g each), and 20 free from Spring Crops Bundle. <strong>Speed-Gro does NOT reduce regrow time</strong> — only initial growth. For Strawberries planted Day 13 with Speed-Gro: growth drops from 8→7 days, enabling that crucial 3rd harvest on Day 28.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════ SUMMER ═══════════════════════ -->
+<section class="season-panel summer" id="panel-summer">
+  <div class="season-header">
+    <h2>☀️ SUMMER — YEAR 1</h2>
+    <p>Blueberry empire time. Starfruit if you've unlocked the Desert. Hops for Pale Ale kings.</p>
+  </div>
+
+  <div class="strat-box coop">
+    <h4>👥 CO-OP SUMMER SPLIT</h4>
+    <div class="coop-roles">
+      <div class="role-card p1">
+        <h4>🌱 Player 1 — Farmer</h4>
+        <ul>
+          <li>Plant Blueberries Day 1 (MASS)</li>
+          <li>Plant Starfruit if Desert unlocked</li>
+          <li>Set up Hops trellis rows</li>
+          <li>Harvest daily (Hops!)</li>
+        </ul>
+      </div>
+      <div class="role-card p2">
+        <h4>🏺 Player 2 — Artisan</h4>
+        <ul>
+          <li>Build kegs (30 Oak Resin needed)</li>
+          <li>Process Pale Ale from Hops</li>
+          <li>Continue mining (gold/iridium)</li>
+          <li>Start Greenhouse bundle progress</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Press Start 2P';font-size:0.7rem;margin:1.5rem 0 1rem;text-align:center;">📊 RECOMMENDED SUMMER CROPS</h3>
+
+  <div class="crop-grid">
+    <div class="crop-card">
+      <span class="rank">#1</span>
+      <span class="crop-emoji">🫐</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>BLUEBERRY</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>80g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>50g × 3 = 150g/harvest</dd>
+        <dt>Growth</dt><dd>13 days → regrow 4d</dd>
+        <dt>Harvests</dt><dd>4 (Day 1) / 5 w/ Speed-Gro</dd>
+      </dl>
+      <div class="notes">
+        THE summer money crop. 3 berries per harvest minimum. Speed-Gro reduces growth to 12 days → gives 5 harvests total from Day 1 planting (extra 150g/plant!). Only 1 of 3 berries gets quality bonus from fertilizer.
+      </div>
+      <div class="artisan-box">
+        <strong>Artisan:</strong> Jelly 150g each (best for berries) | Wine 150g | Jelly w/ Artisan: 210g each
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#2</span>
+      <span class="crop-emoji">⭐</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>STARFRUIT</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>400g (Oasis/Desert)</dd>
+        <dt>Sell Price</dt><dd>750g (base)</dd>
+        <dt>Growth</dt><dd>13 days</dd>
+        <dt>Harvests</dt><dd>2 (planted Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Highest value single crop. Requires Bus repair (42,500g via Vault). <strong>Always keg into Wine</strong> — Starfruit Wine = 2,250g base, 3,150g with Artisan. Plant Day 1 and Day 14 for 2 harvests.
+      </div>
+      <div class="artisan-box">
+        <strong>Artisan:</strong> Wine 2,250g → <strong>3,150g w/ Artisan</strong> | Aged Iridium Wine: 6,300g!
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#3</span>
+      <span class="crop-emoji">🍺</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>HOPS</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>60g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>25g (raw)</dd>
+        <dt>Growth</dt><dd>11 days → regrow DAILY</dd>
+        <dt>Harvests</dt><dd>17 (from Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Only worth it if you have kegs! Pale Ale = 300g (420g Artisan) and brews in 1-2 days. Daily harvest is labor-intensive but insanely profitable. <strong>Trellis crop — can't walk through.</strong> Plant in accessible rows.
+      </div>
+      <div class="artisan-box">
+        <strong>Artisan:</strong> Pale Ale 300g → <strong>420g w/ Artisan</strong> | Highest g/day crop in game when kegged
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#4</span>
+      <span class="crop-emoji">🍈</span>
+      <span class="tier-badge tier-a">A TIER</span>
+      <h3>MELON</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>80g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>250g (base)</dd>
+        <dt>Growth</dt><dd>12 days</dd>
+        <dt>Harvests</dt><dd>2 (planted Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Plant in 3×3 for Giant Crop chance. Solid single-harvest profit. Good keg candidate — Melon Wine 750g (1,050g Artisan). Plant some for Community Center bundle.
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#5</span>
+      <span class="crop-emoji">🌶️</span>
+      <span class="tier-badge tier-a">A TIER</span>
+      <h3>RED CABBAGE</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>100g (Pierre Y2 / Traveling Cart)</dd>
+        <dt>Sell Price</dt><dd>260g (base)</dd>
+        <dt>Growth</dt><dd>9 days</dd>
+        <dt>Harvests</dt><dd>3 (planted Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Needed for Community Center (Dye Bundle). Seeds available Year 1 only from Traveling Cart (random). If you find them — plant them! 3 harvests = great gold/day.
+      </div>
+    </div>
+  </div>
+
+  <div class="strat-box tip">
+    <h4>💡 SUMMER STRATEGY TIMELINE</h4>
+    <ul>
+      <li><strong>Day 1:</strong> Plant Blueberries (200-300+ tiles), Melons (3×3 grids), Hops (rows)</li>
+      <li><strong>Day 1:</strong> If Desert unlocked, buy & plant Starfruit (remaining tiles)</li>
+      <li><strong>Days 1–12:</strong> Daily Hops harvest → Kegs. Build more kegs constantly</li>
+      <li><strong>Day 13-14:</strong> First Blueberry harvest! Replant Starfruit Day 14 for 2nd batch</li>
+      <li><strong>Day 25:</strong> Plant Wheat on empty tiles (preserves tilled soil for Fall Day 1)</li>
+    </ul>
+  </div>
+
+  <div class="calendar-wrapper">
+    <h3>📅 SUMMER PLANTING CALENDAR</h3>
+    <div class="calendar" id="cal-summer"></div>
+  </div>
+
+  <div class="strat-box warning">
+    <h4>⚠️ WHEAT TRICK FOR FALL TRANSITION</h4>
+    <p>Plant Wheat by Summer 25 on any empty tiles. It grows in 4 days. On Fall 1, harvest with Scythe instantly — <strong>this preserves your tilled + fertilized soil</strong> so you can plant Fall crops immediately without re-hoeing!</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════ FALL ═══════════════════════ -->
+<section class="season-panel fall" id="panel-fall">
+  <div class="season-header">
+    <h2>🍂 FALL — YEAR 1</h2>
+    <p>Cranberry cash machine + Pumpkin keg empire. Your richest season if played right.</p>
+  </div>
+
+  <div class="strat-box coop">
+    <h4>👥 CO-OP FALL SPLIT</h4>
+    <div class="coop-roles">
+      <div class="role-card p1">
+        <h4>🌱 Player 1 — Farmer</h4>
+        <ul>
+          <li>Harvest Wheat from Summer → plant Cranberries Day 1</li>
+          <li>Plant Pumpkins in 3×3 grids</li>
+          <li>Plant Rare Seeds if available</li>
+          <li>Manage harvests every 5 days</li>
+        </ul>
+      </div>
+      <div class="role-card p2">
+        <h4>🏺 Player 2 — Artisan</h4>
+        <ul>
+          <li>Process Pumpkin Juice in kegs</li>
+          <li>Complete Greenhouse bundles</li>
+          <li>Expand keg/jar operation</li>
+          <li>Start Ancient Seed hunting (Seed Maker/Artifact)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="crop-grid">
+    <div class="crop-card">
+      <span class="rank">#1</span>
+      <span class="crop-emoji">🔴</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>CRANBERRY</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>240g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>75g × 2 = 150g/harvest</dd>
+        <dt>Growth</dt><dd>7 days → regrow 5d</dd>
+        <dt>Harvests</dt><dd>5 (from Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Fall's Blueberry equivalent. 2 berries per harvest. 5 harvests from Day 1 = 750g revenue per plant, 510g profit. Speed-Gro won't add an extra harvest here. <strong>Best raw-sale fall crop by far.</strong>
+      </div>
+      <div class="artisan-box">
+        <strong>Artisan:</strong> Jelly 200g | Wine 225g | Wine w/ Artisan: 315g | Jelly w/ Artisan: 280g
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#2</span>
+      <span class="crop-emoji">🎃</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>PUMPKIN</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>100g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>320g (base)</dd>
+        <dt>Growth</dt><dd>13 days</dd>
+        <dt>Harvests</dt><dd>2 (planted Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Second-highest base price of all normal crops. Plant in 3×3 for Giant Crop chance. <strong>Best keg crop for Fall</strong> — Pumpkin Juice base 720g. Two harvests at 440g profit per plant.
+      </div>
+      <div class="artisan-box">
+        <strong>Artisan:</strong> Juice 720g → <strong>1,008g w/ Artisan</strong> | Pickle 690g → 966g w/ Artisan
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#3</span>
+      <span class="crop-emoji">💎</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>SWEET GEM BERRY</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>1,000g (Traveling Cart)</dd>
+        <dt>Sell Price</dt><dd>3,000g (base)</dd>
+        <dt>Growth</dt><dd>24 days</dd>
+        <dt>Harvests</dt><dd>1</dd>
+      </dl>
+      <div class="notes">
+        Highest raw sell price of any crop. Seeds only from Traveling Cart (Fri/Sun, random stock). NOT a fruit/vegetable — <strong>cannot be kegged or jarred</strong>. Plant by Fall 4. Buy seeds whenever you see them all year.
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#4</span>
+      <span class="crop-emoji">🍇</span>
+      <span class="tier-badge tier-a">A TIER</span>
+      <h3>GRAPE</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>60g (Pierre)</dd>
+        <dt>Sell Price</dt><dd>80g (base)</dd>
+        <dt>Growth</dt><dd>10 days → regrow 3d</dd>
+        <dt>Harvests</dt><dd>7 (from Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Trellis crop. Modest raw value but excellent for Wine — Grape Wine 225g (315g Artisan). 7 harvests means tons of wine production if you have kegs. Good if you're going all-in on artisan.
+      </div>
+    </div>
+  </div>
+
+  <div class="strat-box tip">
+    <h4>💡 FALL STRATEGY TIMELINE</h4>
+    <ul>
+      <li><strong>Day 1:</strong> Harvest Summer Wheat with Scythe → immediately plant Cranberries + Pumpkins</li>
+      <li><strong>Day 1:</strong> Plant Rare Seeds if you have them (must plant by Day 4)</li>
+      <li><strong>Days 1–7:</strong> Process remaining Summer produce. Build more kegs</li>
+      <li><strong>Day 8:</strong> First Cranberry harvest! Keep harvesting every 5 days</li>
+      <li><strong>Day 14:</strong> First Pumpkin harvest → Kegs immediately. Replant Pumpkins</li>
+      <li><strong>Day 27:</strong> Last Pumpkin harvest. Prep Greenhouse if unlocked</li>
+    </ul>
+  </div>
+
+  <div class="calendar-wrapper">
+    <h3>📅 FALL PLANTING CALENDAR</h3>
+    <div class="calendar" id="cal-fall"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ WINTER ═══════════════════════ -->
+<section class="season-panel winter" id="panel-winter">
+  <div class="season-header">
+    <h2>❄️ WINTER — YEAR 1</h2>
+    <p>No outdoor crops (except Winter Seeds). Greenhouse is your goldmine if unlocked.</p>
+  </div>
+
+  <div class="strat-box coop">
+    <h4>👥 CO-OP WINTER PRIORITIES</h4>
+    <div class="coop-roles">
+      <div class="role-card p1">
+        <h4>🌿 Player 1 — Greenhouse</h4>
+        <ul>
+          <li>Plant Ancient Fruit (if seeds found)</li>
+          <li>Fill with Starfruit otherwise</li>
+          <li>Plant fruit trees in greenhouse edges</li>
+          <li>Process all produce into wine/juice</li>
+        </ul>
+      </div>
+      <div class="role-card p2">
+        <h4>⛏️ Player 2 — Infrastructure</h4>
+        <ul>
+          <li>Mass-produce kegs (Oak Resin is bottleneck)</li>
+          <li>Craft Iridium Sprinklers</li>
+          <li>Mine Skull Cavern for resources</li>
+          <li>Prep 500+ Strawberry seeds for Spring Y2</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="crop-grid">
+    <div class="crop-card">
+      <span class="rank">#1</span>
+      <span class="crop-emoji">🏛️</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>GREENHOUSE: ANCIENT FRUIT</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>Free (Seed Maker)</dd>
+        <dt>Sell Price</dt><dd>550g (base)</dd>
+        <dt>Growth</dt><dd>28 days → regrow 7d</dd>
+        <dt>Harvests</dt><dd>∞ (never dies in greenhouse)</dd>
+      </dl>
+      <div class="notes">
+        <strong>THE endgame crop.</strong> Plant once, harvest forever. Ancient Fruit Wine = 1,650g (2,310g Artisan). Fill entire greenhouse with these. Use Seed Maker to multiply seeds exponentially. Takes weeks to ramp up but dominates long-term.
+      </div>
+      <div class="artisan-box">
+        <strong>Artisan:</strong> Wine 1,650g → <strong>2,310g w/ Artisan</strong> | Aged Iridium: 4,620g per bottle!
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#2</span>
+      <span class="crop-emoji">⭐</span>
+      <span class="tier-badge tier-s">S TIER</span>
+      <h3>GREENHOUSE: STARFRUIT</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>400g (Oasis)</dd>
+        <dt>Sell Price</dt><dd>750g (base)</dd>
+        <dt>Growth</dt><dd>13 days (9 w/ DSG+Agri)</dd>
+        <dt>Harvests</dt><dd>Continuous (replant)</dd>
+      </dl>
+      <div class="notes">
+        Use while waiting for Ancient Fruit to fill greenhouse. With Deluxe Speed-Gro (permanent in greenhouse), Starfruit grows in 9 days with Agriculturist. Starfruit Wine → age in casks for Iridium quality = 6,300g!
+      </div>
+    </div>
+
+    <div class="crop-card">
+      <span class="rank">#3</span>
+      <span class="crop-emoji">❄️</span>
+      <span class="tier-badge tier-b">B TIER</span>
+      <h3>WINTER SEEDS (OUTDOOR)</h3>
+      <dl class="crop-stats">
+        <dt>Seed Cost</dt><dd>Crafted (free)</dd>
+        <dt>Sell Price</dt><dd>~45g avg per forage</dd>
+        <dt>Growth</dt><dd>7 days</dd>
+        <dt>Harvests</dt><dd>4 (planted Day 1)</dd>
+      </dl>
+      <div class="notes">
+        Craft from Winter forage items (Crocus, Crystal Fruit, Snow Yam, Winter Root). No scarecrows needed. Free money + Foraging XP. With Botanist perk = all iridium quality. Modest but free income.
+      </div>
+    </div>
+  </div>
+
+  <div class="strat-box tip">
+    <h4>💡 WINTER PREPARATION CHECKLIST</h4>
+    <ul>
+      <li>✅ Greenhouse unlocked? → Plant Ancient Fruit / Starfruit immediately</li>
+      <li>✅ Stockpile 500+ Strawberry Seeds for Year 2 Spring (use Seed Maker on saved berries)</li>
+      <li>✅ Tap 20+ Oak Trees → stockpile Oak Resin for kegs</li>
+      <li>✅ Build 50+ kegs minimum, aim for 100+</li>
+      <li>✅ Upgrade watering can to Iridium if possible</li>
+      <li>✅ Craft Iridium Sprinklers (mine Skull Cavern)</li>
+      <li>✅ Year 2 plan: Strawberry Day 1 (Spring), Starfruit mass (Summer), Cranberry/Pumpkin (Fall)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════ CALCULATOR ═══════════════════════ -->
+<section class="season-panel" id="panel-calc">
+  <div class="season-header">
+    <h2>🧮 PROFIT CALCULATOR</h2>
+    <p>Plan your exact planting. Enter your crop, tile count, and planting day to see net profit.</p>
+  </div>
+
+  <div class="calc-section">
+    <div class="calc-box">
+      <h3>🌾 CROP PROFIT PLANNER</h3>
+
+      <div class="calc-row">
+        <label>Crop:</label>
+        <select id="calcCrop" onchange="updateCalc()">
+          <optgroup label="Spring">
+            <option value="strawberry">🍓 Strawberry</option>
+            <option value="potato">🥔 Potato</option>
+            <option value="kale">🥬 Kale</option>
+            <option value="cauliflower">🌿 Cauliflower</option>
+            <option value="parsnip">🌱 Parsnip</option>
+            <option value="rhubarb">🌿 Rhubarb</option>
+          </optgroup>
+          <optgroup label="Summer">
+            <option value="blueberry">🫐 Blueberry</option>
+            <option value="starfruit">⭐ Starfruit</option>
+            <option value="hops">🍺 Hops</option>
+            <option value="melon">🍈 Melon</option>
+            <option value="red_cabbage">🥬 Red Cabbage</option>
+          </optgroup>
+          <optgroup label="Fall">
+            <option value="cranberry">🔴 Cranberry</option>
+            <option value="pumpkin">🎃 Pumpkin</option>
+            <option value="grape">🍇 Grape</option>
+            <option value="sweet_gem">💎 Sweet Gem Berry</option>
+          </optgroup>
+          <optgroup label="Greenhouse">
+            <option value="ancient_fruit">🌿 Ancient Fruit</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="calc-row">
+        <label>Number of tiles:</label>
+        <input type="number" id="calcTiles" value="100" min="1" max="3500" onchange="updateCalc()">
+      </div>
+
+      <div class="calc-row">
+        <label>Planting day:</label>
+        <input type="number" id="calcDay" value="1" min="1" max="28" onchange="updateCalc()">
+      </div>
+
+      <div class="toggle-row">
+        <input type="checkbox" id="calcSpeedGro" onchange="updateCalc()">
+        <label for="calcSpeedGro" style="min-width:auto">Speed-Gro (10%)</label>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="calcDSG" onchange="updateCalc()">
+        <label for="calcDSG" style="min-width:auto">Deluxe Speed-Gro (25%)</label>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="calcAgri" onchange="updateCalc()">
+        <label for="calcAgri" style="min-width:auto">Agriculturist (+10%)</label>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="calcTiller" onchange="updateCalc()">
+        <label for="calcTiller" style="min-width:auto">Tiller (crops +10% sell)</label>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="calcArtisan" onchange="updateCalc()">
+        <label for="calcArtisan" style="min-width:auto">Artisan (goods +40%)</label>
+      </div>
+
+      <button class="calc-btn" onclick="updateCalc()">CALCULATE PROFIT</button>
+
+      <div id="calcResults"></div>
+    </div>
+
+    <!-- QUICK REFERENCE TABLE -->
+    <div class="calc-box">
+      <h3>📋 ARTISAN GOODS QUICK REFERENCE</h3>
+      <table class="artisan-table">
+        <thead>
+          <tr>
+            <th>Crop</th>
+            <th>Raw</th>
+            <th>Wine/Juice</th>
+            <th>Jelly/Pickle</th>
+            <th>W/ Artisan 40%</th>
+            <th>Best Method</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>🍓 Strawberry</td><td>120g</td><td>360g</td><td>290g</td><td>504g wine</td><td>Wine → Keg</td></tr>
+          <tr><td>🫐 Blueberry</td><td>50g</td><td>150g</td><td>150g</td><td>210g either</td><td>Jelly (faster)</td></tr>
+          <tr><td>⭐ Starfruit</td><td>750g</td><td>2,250g</td><td>1,550g</td><td>3,150g wine</td><td>Wine → Age</td></tr>
+          <tr><td>🍺 Hops</td><td>25g</td><td>300g (Ale)</td><td>—</td><td>420g Ale</td><td>Pale Ale (Keg)</td></tr>
+          <tr><td>🔴 Cranberry</td><td>75g</td><td>225g</td><td>200g</td><td>315g wine</td><td>Wine or Jelly</td></tr>
+          <tr><td>🎃 Pumpkin</td><td>320g</td><td>720g juice</td><td>690g</td><td>1,008g juice</td><td>Juice → Keg</td></tr>
+          <tr><td>🌿 Ancient Fruit</td><td>550g</td><td>1,650g</td><td>1,150g</td><td>2,310g wine</td><td>Wine → Age</td></tr>
+          <tr><td>🍈 Melon</td><td>250g</td><td>750g</td><td>550g</td><td>1,050g wine</td><td>Wine → Keg</td></tr>
+          <tr><td>🌿 Cauliflower</td><td>175g</td><td>525g juice</td><td>400g</td><td>735g juice</td><td>Juice → Keg</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SPEED-GRO REFERENCE -->
+    <div class="calc-box">
+      <h3>⚡ SPEED-GRO GROWTH REDUCTION TABLE</h3>
+      <p style="font-size:0.82rem;margin-bottom:0.75rem;font-weight:500;">Formula: <code>floor(baseDays × (1 - speedBonus))</code>. Speed-Gro does NOT reduce regrow time.</p>
+      <table class="artisan-table">
+        <thead>
+          <tr>
+            <th>Crop</th>
+            <th>Base</th>
+            <th>SG (10%)</th>
+            <th>DSG (25%)</th>
+            <th>Agri Only (10%)</th>
+            <th>SG+Agri (20%)</th>
+            <th>DSG+Agri (35%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Strawberry</td><td>8</td><td>7</td><td>6</td><td>7</td><td>6</td><td>5</td></tr>
+          <tr><td>Blueberry</td><td>13</td><td>11</td><td>9</td><td>11</td><td>10</td><td>8</td></tr>
+          <tr><td>Starfruit</td><td>13</td><td>11</td><td>9</td><td>11</td><td>10</td><td>8</td></tr>
+          <tr><td>Cranberry</td><td>7</td><td>6</td><td>5</td><td>6</td><td>5</td><td>4</td></tr>
+          <tr><td>Pumpkin</td><td>13</td><td>11</td><td>9</td><td>11</td><td>10</td><td>8</td></tr>
+          <tr><td>Cauliflower</td><td>12</td><td>10</td><td>9</td><td>10</td><td>9</td><td>7</td></tr>
+          <tr><td>Melon</td><td>12</td><td>10</td><td>9</td><td>10</td><td>9</td><td>7</td></tr>
+          <tr><td>Potato</td><td>6</td><td>5</td><td>4</td><td>5</td><td>4</td><td>3</td></tr>
+          <tr><td>Ancient Fruit</td><td>28</td><td>25</td><td>21</td><td>25</td><td>22</td><td>18</td></tr>
+          <tr><td>Hops</td><td>11</td><td>9</td><td>8</td><td>9</td><td>8</td><td>7</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Stardew Valley © ConcernedApe — This guide is fan-made for v1.6 · Two-player co-op min/max · 2026
+</footer>
+
+<script>
+// ═══════════════════════ TAB SWITCHING ═══════════════════════
+function showSeason(season) {
+  document.querySelectorAll('.season-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.season-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + season).classList.add('active');
+  document.querySelector(`.season-tab[data-season="${season}"]`).classList.add('active');
+}
+
+// ═══════════════════════ CALENDAR GENERATION ═══════════════════════
+function buildCalendar(containerId, events) {
+  const cal = document.getElementById(containerId);
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  days.forEach(d => {
+    const h = document.createElement('div');
+    h.className = 'cal-header';
+    h.textContent = d;
+    cal.appendChild(h);
+  });
+  for (let i = 1; i <= 28; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-day';
+    cell.innerHTML = `<div class="day-num">${i}</div>`;
+    const dayEvents = events.filter(e => e.day === i);
+    dayEvents.forEach(e => {
+      const ev = document.createElement('span');
+      ev.className = 'event ' + e.type;
+      ev.textContent = e.text;
+      cell.appendChild(ev);
+    });
+    cal.appendChild(cell);
+  }
+}
+
+// SPRING EVENTS
+buildCalendar('cal-spring', [
+  {day:1, type:'plant', text:'Plant Parsnips+Potatoes'},
+  {day:5, type:'harvest', text:'Parsnips ready'},
+  {day:5, type:'task', text:'Mines open!'},
+  {day:6, type:'plant', text:'Replant (Kale/Potato)'},
+  {day:7, type:'harvest', text:'Potato H1'},
+  {day:9, type:'harvest', text:'Parsnip H2'},
+  {day:12, type:'task', text:'Save gold for fest!'},
+  {day:13, type:'festival', text:'🥚 EGG FESTIVAL'},
+  {day:13, type:'plant', text:'BUY+Plant Strawberry'},
+  {day:14, type:'harvest', text:'Cauliflower H1'},
+  {day:15, type:'task', text:'Speed-Gro @ Pierre'},
+  {day:17, type:'harvest', text:'Potato H3'},
+  {day:21, type:'harvest', text:'🍓 Strawberry H1!'},
+  {day:24, type:'festival', text:'🌸 Flower Dance'},
+  {day:25, type:'harvest', text:'🍓 Strawberry H2'},
+  {day:26, type:'harvest', text:'Cauliflower H2'},
+  {day:28, type:'harvest', text:'Harvest everything!'},
+  {day:28, type:'task', text:'Prep for Summer'},
+]);
+
+// SUMMER EVENTS
+buildCalendar('cal-summer', [
+  {day:1, type:'plant', text:'Plant Blueberry+Melon'},
+  {day:1, type:'plant', text:'Plant Hops+Starfruit'},
+  {day:11, type:'festival', text:'🍈 Luau'},
+  {day:12, type:'harvest', text:'Hops start (daily!)'},
+  {day:13, type:'harvest', text:'Melon H1'},
+  {day:14, type:'harvest', text:'🫐 Blueberry H1!'},
+  {day:14, type:'plant', text:'Replant Starfruit'},
+  {day:15, type:'harvest', text:'⭐ Starfruit H1'},
+  {day:18, type:'harvest', text:'🫐 Blueberry H2'},
+  {day:22, type:'harvest', text:'🫐 Blueberry H3'},
+  {day:25, type:'plant', text:'Plant Wheat (fall prep)'},
+  {day:25, type:'harvest', text:'Melon H2'},
+  {day:26, type:'harvest', text:'🫐 Blueberry H4'},
+  {day:27, type:'harvest', text:'⭐ Starfruit H2'},
+  {day:28, type:'harvest', text:'Harvest ALL + Wheat stays'},
+  {day:28, type:'festival', text:'🌙 Moonlight Jellies'},
+]);
+
+// FALL EVENTS
+buildCalendar('cal-fall', [
+  {day:1, type:'plant', text:'Scythe Wheat → Plant ALL'},
+  {day:1, type:'plant', text:'Cranberry+Pumpkin+Grape'},
+  {day:4, type:'task', text:'Last day: Rare Seeds'},
+  {day:8, type:'harvest', text:'🔴 Cranberry H1'},
+  {day:11, type:'harvest', text:'🍇 Grape H1'},
+  {day:13, type:'harvest', text:'🔴 Cranberry H2'},
+  {day:14, type:'harvest', text:'🎃 Pumpkin H1 → Keg'},
+  {day:14, type:'plant', text:'Replant Pumpkins'},
+  {day:14, type:'harvest', text:'🍇 Grape H2'},
+  {day:16, type:'festival', text:'⚔️ Stardew Fair'},
+  {day:17, type:'harvest', text:'🍇 Grape H3'},
+  {day:18, type:'harvest', text:'🔴 Cranberry H3'},
+  {day:20, type:'harvest', text:'🍇 Grape H4'},
+  {day:23, type:'harvest', text:'🔴 Cranberry H4'},
+  {day:23, type:'harvest', text:'🍇 Grape H5'},
+  {day:26, type:'harvest', text:'🍇 Grape H6'},
+  {day:27, type:'festival', text:'👻 Spirits Eve'},
+  {day:27, type:'harvest', text:'🎃 Pumpkin H2'},
+  {day:28, type:'harvest', text:'🔴 Cranberry H5'},
+  {day:28, type:'harvest', text:'Harvest EVERYTHING'},
+]);
+
+// ═══════════════════════ CALCULATOR ═══════════════════════
+const cropData = {
+  // Spring
+  strawberry:    { name:'Strawberry', season:'spring', seedCost:100, sellBase:120, growDays:8, regrow:4, perHarvest:1, isFruit:true, seasonLen:28 },
+  potato:        { name:'Potato', season:'spring', seedCost:50, sellBase:80, growDays:6, regrow:0, perHarvest:1.25, isFruit:false, seasonLen:28 },
+  kale:          { name:'Kale', season:'spring', seedCost:70, sellBase:110, growDays:6, regrow:0, perHarvest:1, isFruit:false, seasonLen:28 },
+  cauliflower:   { name:'Cauliflower', season:'spring', seedCost:80, sellBase:175, growDays:12, regrow:0, perHarvest:1, isFruit:false, seasonLen:28 },
+  parsnip:       { name:'Parsnip', season:'spring', seedCost:20, sellBase:35, growDays:4, regrow:0, perHarvest:1, isFruit:false, seasonLen:28 },
+  rhubarb:       { name:'Rhubarb', season:'spring', seedCost:100, sellBase:220, growDays:13, regrow:0, perHarvest:1, isFruit:true, seasonLen:28 },
+  // Summer
+  blueberry:     { name:'Blueberry', season:'summer', seedCost:80, sellBase:50, growDays:13, regrow:4, perHarvest:3, isFruit:true, seasonLen:28 },
+  starfruit:     { name:'Starfruit', season:'summer', seedCost:400, sellBase:750, growDays:13, regrow:0, perHarvest:1, isFruit:true, seasonLen:28 },
+  hops:          { name:'Hops', season:'summer', seedCost:60, sellBase:25, growDays:11, regrow:1, perHarvest:1, isFruit:false, seasonLen:28 },
+  melon:         { name:'Melon', season:'summer', seedCost:80, sellBase:250, growDays:12, regrow:0, perHarvest:1, isFruit:true, seasonLen:28 },
+  red_cabbage:   { name:'Red Cabbage', season:'summer', seedCost:100, sellBase:260, growDays:9, regrow:0, perHarvest:1, isFruit:false, seasonLen:28 },
+  // Fall
+  cranberry:     { name:'Cranberry', season:'fall', seedCost:240, sellBase:75, growDays:7, regrow:5, perHarvest:2, isFruit:true, seasonLen:28 },
+  pumpkin:       { name:'Pumpkin', season:'fall', seedCost:100, sellBase:320, growDays:13, regrow:0, perHarvest:1, isFruit:false, seasonLen:28 },
+  grape:         { name:'Grape', season:'fall', seedCost:60, sellBase:80, growDays:10, regrow:3, perHarvest:1, isFruit:true, seasonLen:28 },
+  sweet_gem:     { name:'Sweet Gem Berry', season:'fall', seedCost:1000, sellBase:3000, growDays:24, regrow:0, perHarvest:1, isFruit:false, noProcess:true, seasonLen:28 },
+  // Greenhouse
+  ancient_fruit: { name:'Ancient Fruit', season:'greenhouse', seedCost:0, sellBase:550, growDays:28, regrow:7, perHarvest:1, isFruit:true, seasonLen:112 },
+};
+
+function calcGrowthDays(baseDays, sg, dsg, agri) {
+  let speedPct = 0;
+  if (dsg) speedPct += 0.25;
+  else if (sg) speedPct += 0.10;
+  if (agri) speedPct += 0.10;
+  return Math.floor(baseDays * (1 - speedPct));
+}
+
+function updateCalc() {
+  const cropKey = document.getElementById('calcCrop').value;
+  const tiles = parseInt(document.getElementById('calcTiles').value) || 1;
+  const plantDay = parseInt(document.getElementById('calcDay').value) || 1;
+  const sg = document.getElementById('calcSpeedGro').checked;
+  const dsg = document.getElementById('calcDSG').checked;
+  const agri = document.getElementById('calcAgri').checked;
+  const tiller = document.getElementById('calcTiller').checked;
+  const artisan = document.getElementById('calcArtisan').checked;
+
+  const c = cropData[cropKey];
+  const actualGrow = calcGrowthDays(c.growDays, sg, dsg, agri);
+  const daysLeft = c.seasonLen - plantDay + 1;
+  const firstHarvestDay = plantDay + actualGrow;
+
+  let harvests = 0;
+  if (firstHarvestDay <= (c.season === 'greenhouse' ? c.seasonLen : 28)) {
+    harvests = 1;
+    if (c.regrow > 0) {
+      let nextDay = firstHarvestDay + c.regrow;
+      while (nextDay <= (c.season === 'greenhouse' ? c.seasonLen : 28)) {
+        harvests++;
+        nextDay += c.regrow;
+      }
+    } else {
+      // replant
+      let nextPlant = firstHarvestDay;
+      while (nextPlant + actualGrow <= (c.season === 'greenhouse' ? c.seasonLen : 28)) {
+        harvests++;
+        nextPlant += actualGrow;
+      }
+    }
+  }
+
+  let sellPrice = c.sellBase;
+  if (tiller && !c.noProcess) sellPrice = Math.floor(sellPrice * 1.1);
+
+  const revenuePerPlant = harvests * sellPrice * c.perHarvest;
+  const seedCostTotal = c.regrow > 0 ? c.seedCost : c.seedCost * harvests;
+  const profitPerPlant = revenuePerPlant - seedCostTotal;
+  const totalRevenue = revenuePerPlant * tiles;
+  const totalSeedCost = seedCostTotal * tiles;
+  const totalProfit = profitPerPlant * tiles;
+
+  // Artisan calculation
+  let artisanPrice = 0;
+  let artisanTotalProfit = 0;
+  let artisanMethod = '';
+  if (!c.noProcess) {
+    if (c.isFruit) {
+      // Wine = 3x base, Jelly = 2x base + 50
+      const wineBase = c.sellBase * 3;
+      const jellyBase = c.sellBase * 2 + 50;
+      if (wineBase > jellyBase) {
+        artisanPrice = artisan ? Math.floor(wineBase * 1.4) : wineBase;
+        artisanMethod = 'Wine (Keg)';
+      } else {
+        artisanPrice = artisan ? Math.floor(jellyBase * 1.4) : jellyBase;
+        artisanMethod = 'Jelly (Jar)';
+      }
+    } else {
+      // Juice = 2.25x base, Pickle = 2x base + 50
+      const juiceBase = Math.floor(c.sellBase * 2.25);
+      const pickleBase = c.sellBase * 2 + 50;
+      if (juiceBase > pickleBase) {
+        artisanPrice = artisan ? Math.floor(juiceBase * 1.4) : juiceBase;
+        artisanMethod = 'Juice (Keg)';
+      } else {
+        artisanPrice = artisan ? Math.floor(pickleBase * 1.4) : pickleBase;
+        artisanMethod = 'Pickle (Jar)';
+      }
+    }
+    const artisanRevPerPlant = harvests * artisanPrice * c.perHarvest;
+    artisanTotalProfit = (artisanRevPerPlant - seedCostTotal) * tiles;
+  }
+
+  // Speed-Gro cost estimate
+  const sgCost = dsg ? 80 : (sg ? 100 : 0);
+  const sgTotalCost = sgCost * tiles;
+
+  const goldPerDay = daysLeft > 0 ? (totalProfit / daysLeft).toFixed(1) : 0;
+  const artisanGPD = daysLeft > 0 ? (artisanTotalProfit / daysLeft).toFixed(1) : 0;
+
+  let html = `<div class="result-grid">
+    <div class="result-card">
+      <div class="label">Growth Days</div>
+      <div class="value">${actualGrow} days</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Harvests</div>
+      <div class="value">${harvests}×</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Seed Investment</div>
+      <div class="value ${totalSeedCost > 0 ? 'negative' : ''}">${totalSeedCost.toLocaleString()}g</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Raw Revenue</div>
+      <div class="value gold">${totalRevenue.toLocaleString()}g</div>
+    </div>
+    <div class="result-card">
+      <div class="label">💰 NET PROFIT (Raw)</div>
+      <div class="value ${totalProfit >= 0 ? 'gold' : 'negative'}">${totalProfit.toLocaleString()}g</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Gold/Day (Raw)</div>
+      <div class="value">${goldPerDay}g</div>
+    </div>`;
+
+  if (!c.noProcess) {
+    html += `
+    <div class="result-card" style="grid-column: 1/-1; background: linear-gradient(135deg, #e8e0f0, #d6c8e8);">
+      <div class="label">🏺 ${artisanMethod} ${artisan ? '(+40% Artisan)' : ''}</div>
+      <div class="value gold" style="font-size:1rem;">${artisanTotalProfit.toLocaleString()}g NET</div>
+      <div class="label" style="margin-top:0.25rem">${artisanPrice.toLocaleString()}g per unit · ${artisanGPD}g/day</div>
+    </div>`;
+  }
+
+  if (sgCost > 0) {
+    html += `
+    <div class="result-card" style="grid-column: 1/-1; background: #fff3d6;">
+      <div class="label">⚡ Speed-Gro Cost (${dsg ? 'Deluxe 80g' : '100g'} × ${tiles} tiles)</div>
+      <div class="value negative">${sgTotalCost.toLocaleString()}g</div>
+      <div class="label" style="margin-top:0.25rem">Net after fertilizer: ${(totalProfit - sgTotalCost).toLocaleString()}g raw / ${(artisanTotalProfit - sgTotalCost).toLocaleString()}g artisan</div>
+    </div>`;
+  }
+
+  html += `</div>`;
+  document.getElementById('calcResults').innerHTML = html;
+}
+
+// Init calculator
+updateCalc();
+</script>
+</body>
+</html>
